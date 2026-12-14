@@ -1,13 +1,16 @@
 # GopherLua: VM and compiler for Lua in Go.
 
-[![PkgGoDev](https://pkg.go.dev/badge/github.com/yuin/gopher-lua.svg)](https://pkg.go.dev/github.com/yuin/gopher-lua) [![test](https://github.com/yuin/gopher-lua/workflows/test/badge.svg?branch=master&event=push)](https://github.com/yuin/gopher-lua/actions?query=workflow:test) [![Coverage Status](https://coveralls.io/repos/github/yuin/gopher-lua/badge.svg?branch=master)](https://coveralls.io/github/yuin/gopher-lua)
+[![Go Reference](https://pkg.go.dev/badge/github.com/franchb/gopher-lua.svg)](https://pkg.go.dev/github.com/franchb/gopher-lua)
+[![Test](https://github.com/franchb/gopher-lua/actions/workflows/test.yaml/badge.svg?branch=master)](https://github.com/franchb/gopher-lua/actions/workflows/test.yaml)
 
 GopherLua is a Lua5.1(+ `goto` statement in Lua5.2) VM and compiler written in Go. GopherLua has a same goal
 with Lua: **Be a scripting language with extensible semantics** . It provides
 Go APIs that allow you to easily embed a scripting language to your Go host
 programs.
 
-**Note: This fork contains some bugfixes and optimizations as well as support for Lua debug hooks.**
+This fork builds on [epikur-io/gopher-lua](https://github.com/epikur-io/gopher-lua),
+a fork of [yuin/gopher-lua](https://github.com/yuin/gopher-lua) with bug fixes,
+optimizations and support for Lua debug hooks.
 
 ## Table of Contents
 
@@ -43,8 +46,10 @@ There are some benchmarks on the [wiki page](https://github.com/yuin/gopher-lua/
 
 ## Installation
 
+This fork requires Go 1.25 or later. Add it to your Go module with `go get`.
+
 ```bash
-$ go get github.com/yuin/gopher-lua
+go get github.com/franchb/gopher-lua
 ```
 
 ## Usage
@@ -54,12 +59,10 @@ for passing arguments and receiving returned values.**
 
 GopherLua supports channel operations. See **"Goroutines"** section.
 
-Import a package.
+Import the package as `lua`.
 
 ```go
-import (
-    "github.com/yuin/gopher-lua"
-)
+import lua "github.com/franchb/gopher-lua"
 ```
 
 Run scripts in the VM.
@@ -80,9 +83,9 @@ if err := L.DoFile("hello.lua"); err != nil {
 }
 ```
 
-Refer to [Lua Reference Manual](http://www.lua.org/manual/5.1/) and [Go doc](http://godoc.org/github.com/yuin/gopher-lua) for further information.
-
-Note that elements that are not commented in [Go doc](http://godoc.org/github.com/yuin/gopher-lua) equivalent to [Lua Reference Manual](http://www.lua.org/manual/5.1/) , except GopherLua uses objects instead of Lua stack indices.
+For API details, see the [Go documentation](https://pkg.go.dev/github.com/franchb/gopher-lua).
+Unless otherwise documented, the API follows the [Lua 5.1 reference manual](https://www.lua.org/manual/5.1/),
+with Go objects in place of Lua stack indices.
 
 ### Data model
 
@@ -218,7 +221,7 @@ An `LState` object that has been created by `*LState#NewThread()` inherits the c
 
 ### API
 
-Refer to [Lua Reference Manual](http://www.lua.org/manual/5.1/) and [Go doc(LState methods)](http://godoc.org/github.com/yuin/gopher-lua) for further information.
+See the [Lua reference manual](https://www.lua.org/manual/5.1/) and the [LState methods](https://pkg.go.dev/github.com/franchb/gopher-lua#LState).
 
 #### Calling Go from Lua
 
@@ -304,14 +307,12 @@ func main() {
 
 #### Creating a module by Go
 
-mymodule.go
+In a Go module named `example.com/app`, create `mymodule/mymodule.go`.
 
 ```go
 package mymodule
 
-import (
-    "github.com/yuin/gopher-lua"
-)
+import lua "github.com/franchb/gopher-lua"
 
 func Loader(L *lua.LState) int {
     // register functions to the table
@@ -333,14 +334,14 @@ func myfunc(L *lua.LState) int {
 }
 ```
 
-mymain.go
+In `main.go` at the module root, register the Lua module.
 
 ```go
 package main
 
 import (
-    "./mymodule"
-    "github.com/yuin/gopher-lua"
+    "example.com/app/mymodule"
+    lua "github.com/franchb/gopher-lua"
 )
 
 func main() {
@@ -353,7 +354,7 @@ func main() {
 }
 ```
 
-main.lua
+Save this script as `main.lua` at the module root, then run `go run .`.
 
 ```lua
 local m = require("mymodule")
@@ -640,7 +641,7 @@ func main() {
 
 `ToChannel`, `CheckChannel`, `OptChannel` are available.
 
-Refer to [Go doc(LState methods)](http://godoc.org/github.com/yuin/gopher-lua) for further information.
+See the [LState methods](https://pkg.go.dev/github.com/franchb/gopher-lua#LState).
 
 ##### Lua API
 
@@ -786,14 +787,14 @@ func main() {
 Lua has an interpreter called `lua` . GopherLua has an interpreter called `glua` .
 
 ```bash
-go get github.com/yuin/gopher-lua/cmd/glua
+go install github.com/franchb/gopher-lua/cmd/glua@latest
 ```
 
 `glua` has same options as `lua` .
 
 ## How to Contribute
 
-See [Guidelines for contributors](https://github.com/yuin/gopher-lua/tree/master/.github/CONTRIBUTING.md) .
+See the [guidelines for contributors](.github/CONTRIBUTING.md).
 
 ## Libraries for GopherLua
 
