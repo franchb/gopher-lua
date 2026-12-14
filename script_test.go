@@ -107,7 +107,8 @@ func sleep(L *LState) int {
 }
 
 func countFinalizers(L *LState) int {
-	L.Push(LNumber(numActiveUserDatas))
+	active := atomic.LoadInt32(&numActiveUserDatas)
+	L.Push(LNumber(active))
 	return 1
 }
 
